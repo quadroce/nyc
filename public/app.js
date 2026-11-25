@@ -26,7 +26,10 @@
   const ADMIN_FIELD_L = { ...FIELD_L, excludedTypes: 'Cucine escluse', foodFallback: 'Opzioni cibo di emergenza', infoNotes: 'Note del gruppo', packing: 'Cosa portare', milanoEnabled: 'Milano accesa', description: 'Descrizione', transportNote: 'Trasporti', type: 'Tipo', audienceNote: 'Nota destinatari', published: 'Pubblicata', alertsEnabled: 'Segnalazione', coordsVerified: 'Coordinate verificate', context: 'Racconto', category: 'Categoria', linkType: 'Legame' };
 
   // ---------- stato ----------
+  // Una risposta «riuscita» ma senza il programma (deploy in corso, risposta troncata) non deve sostituire la copia buona.
+  const validData = (d) => Boolean(d && d.trip && d.trip.hotel && d.config && Array.isArray(d.activities) && Array.isArray(d.pois));
   let data = LS.get('data', null);
+  if (!validData(data)) data = null;
   let fetchedAt = LS.get('fetchedAt', null);
   let net = navigator.onLine ? 'loading' : 'offline';
   let admin = (() => { try { return JSON.parse(sessionStorage.getItem('nyc.admin')); } catch { return null; } })();
@@ -290,6 +293,7 @@
     const before = sig();
     try {
       const d = await api('/api/data');
+      if (!validData(d)) throw new Error('programma incompleto'); // resta la copia salvata, si riprova al prossimo aggiornamento
       if (admin && !d.admin) setAdmin(null);
       data = d; fetchedAt = new Date().toISOString(); net = 'ok';
       LS.set('data', d); LS.set('fetchedAt', fetchedAt);
@@ -297,6 +301,7 @@
       trackBaseline();
     } catch {
       net = 'offline';
+      if (!data && navigator.onLine) setTimeout(() => { if (!data) refresh(); }, 4000); // prima apertura andata male con la rete presente: si riprova da soli
     }
     // gli aggiornamenti automatici non ridisegnano la pagina se nulla e' cambiato (per non cancellare cio' che si sta scrivendo)
     if (silent && before === sig()) return renderTop();
