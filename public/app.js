@@ -87,7 +87,7 @@
     if (data.readOnly) return admin ? [] : localChanges();
     const seen = LS.get('seenVersion', null);
     if (seen == null) return [];
-    return (data.changes || []).filter((c) => c.entity === 'activity' && c.v > seen);
+    return (data.changes || []).filter((c) => c.entity === 'activity' && c.v > seen && c.action !== 'create'); // un'attività nuova non è un cambio di programma
   }
   // Programma pubblicato come file, senza registro delle modifiche: il telefono confronta le attività
   // con l'ultima copia che l'utente ha visto («baseline») e ricava da solo prima → dopo.
@@ -104,7 +104,7 @@
     const entry = (a, action, fields = []) => list.push({ entity: 'activity', entityId: a.id, title: a.title, date: a.date, action, fields, at });
     for (const [id, n] of next) {
       const p = prev.get(id);
-      if (!p) { entry(n, 'create'); continue; }
+      if (!p) continue; // un'attività nuova non è un cambio di programma: entra nel riferimento in trackBaseline
       const fields = Object.keys({ ...p, ...n }).filter((k) => !DIFF_SKIP.includes(k) && (p[k] ?? '') !== (n[k] ?? '')).map((k) => ({ f: k, before: p[k] ?? '', after: n[k] ?? '' }));
       if (fields.length) entry(n, 'update', fields);
     }
@@ -115,7 +115,11 @@
   function trackBaseline() {
     if (beforeTrip()) { if (data.version != null) LS.set('seenVersion', data.version); if (data.readOnly && !admin) { LS.set('baseline', data.activities); LS.set('changedAt', null); } return; }
     if (!data.readOnly || admin) return; // l'admin vede il file sul ramo, non ancora pubblicato: non è il riferimento per i cambi
-    if (!LS.get('baseline', null)) return LS.set('baseline', data.activities); // prima visita: niente da segnalare
+    const base = LS.get('baseline', null);
+    if (!base) return LS.set('baseline', data.activities); // prima visita: niente da segnalare
+    const known = new Set(base.map((a) => a.id));
+    const added = data.activities.filter((a) => !known.has(a.id));
+    if (added.length) { LS.set('baseline', base.concat(added)); diffCache = { key: null, list: [] }; } // le nuove entrano senza cartello; le modifiche successive si vedranno
     const changed = localChanges().length > 0;
     if (changed && !LS.get('changedAt', null)) LS.set('changedAt', new Date().toISOString());
     if (!changed) LS.set('changedAt', null);

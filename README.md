@@ -9,7 +9,7 @@ Il sito pubblicato legge il programma da `data/seed.json`. Per cambiarlo non ser
 
 1. Apri [`data/seed.json`](data/seed.json) su GitHub e premi la matita (**Edit this file**). Funziona anche dal telefono.
 2. Modifica la tappa, poi **Commit changes** sul ramo `main`.
-3. Vercel ripubblica da solo in circa un minuto. Dal giorno della partenza, chi ha già aperto l'app vede l'avviso «Cambio di programma» con prima → dopo (prima della partenza il cartello non compare e le modifiche non si accumulano); chi la apre per la prima volta vede direttamente la versione nuova.
+3. Vercel ripubblica da solo in circa un minuto. Dal giorno della partenza, chi ha già aperto l'app vede l'avviso «Cambio di programma» con prima → dopo (prima della partenza il cartello non compare e le modifiche non si accumulano; un'attività appena aggiunta non lo fa comparire mai, solo le modifiche a quelle che c'erano già); chi la apre per la prima volta vede direttamente la versione nuova.
 
 Prima di pubblicare, Vercel esegue `npm run build`, che controlla il file (`tools/check-seed.js`). Se c'è un errore, per esempio una virgola di troppo o un orario scritto `8:40`, la pubblicazione si ferma, **resta online la versione precedente** e l'errore è leggibile nei log del deploy su Vercel. Dal PC lo stesso controllo è `npm run check`.
 
