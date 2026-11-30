@@ -21,6 +21,7 @@ const DATA = process.env.DATA_DIR ? path.resolve(process.env.DATA_DIR) : path.jo
 const PORT = Number(process.env.PORT) || 3000;
 const PLACES_KEY = process.env.GOOGLE_PLACES_API_KEY || '';
 const PLACES_API = (process.env.PLACES_API_URL || 'https://places.googleapis.com').replace(/\/+$/, ''); // si cambia solo nelle prove
+const WEATHER_API = (process.env.WEATHER_API_URL || 'https://api.open-meteo.com').replace(/\/+$/, ''); // idem
 const PLACES_DAILY_BUDGET = Number(process.env.PLACES_DAILY_BUDGET) || 150;
 const SESSION_MS = (Number(process.env.ADMIN_SESSION_MINUTES) || 120) * 60 * 1000;
 const TRUST_PROXY = process.env.TRUST_PROXY === '1' || Boolean(process.env.VERCEL);
@@ -572,6 +573,44 @@ async function foodSearch(q, ip) {
   return payload;
 }
 
+// ---------- Meteo (proxy Open-Meteo: gratuito, senza chiave) ----------
+// Una sola richiesta per tutto il viaggio, alle coordinate dell'hotel; la risposta resta in memoria mezz'ora.
+// Si chiedono 16 giorni avanti e 7 indietro e si tengono solo i giorni del viaggio: date fuori dall'intervallo non danno errore.
+const WX_FIELDS = 'weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_min,precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant';
+const WX_NOW = 'temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m';
+let weatherCache = null;
+async function weather() {
+  const { start, end, tz, hotel } = state.trip;
+  const key = [start, end, hotel.lat, hotel.lng].join('|');
+  if (weatherCache && weatherCache.key === key && Date.now() - weatherCache.at < 30 * 60 * 1000) return weatherCache.payload;
+  const q = new URLSearchParams({
+    latitude: hotel.lat, longitude: hotel.lng, daily: WX_FIELDS, current: WX_NOW,
+    timezone: tz || 'America/New_York', forecast_days: 16, past_days: 7, wind_speed_unit: 'kmh',
+  });
+  let json;
+  try {
+    const res = await fetch(`${WEATHER_API}/v1/forecast?${q}`, { signal: AbortSignal.timeout(8000) });
+    if (!res.ok) throw new Error('meteo ' + res.status);
+    json = await res.json();
+  } catch {
+    if (weatherCache && weatherCache.key === key) return weatherCache.payload; // meglio una previsione di qualche ora fa che niente
+    throw new Bad('Il servizio meteo non risponde: riprova più tardi.', 502);
+  }
+  const d = json.daily || {};
+  const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? Math.round(v) : null);
+  const days = (d.time || []).map((date, i) => ({
+    date, code: d.weather_code?.[i] ?? null,
+    tMax: num(d.temperature_2m_max?.[i]), tMin: num(d.temperature_2m_min?.[i]), feelsMin: num(d.apparent_temperature_min?.[i]),
+    rain: num(d.precipitation_probability_max?.[i]),
+    wind: num(d.wind_speed_10m_max?.[i]), gusts: num(d.wind_gusts_10m_max?.[i]), windDir: num(d.wind_direction_10m_dominant?.[i]),
+  })).filter((x) => x.date >= start && x.date <= end && x.tMax != null);
+  const c = json.current;
+  const now = c ? { time: c.time, code: c.weather_code ?? null, temp: num(c.temperature_2m), feels: num(c.apparent_temperature), wind: num(c.wind_speed_10m), gusts: num(c.wind_gusts_10m), windDir: num(c.wind_direction_10m) } : null;
+  const payload = { days, now, at: new Date().toISOString() };
+  weatherCache = { key, at: Date.now(), payload };
+  return payload;
+}
+
 // ---------- HTTP ----------
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -624,6 +663,8 @@ async function api(req, res, url) {
       return send(res, 200, { ...publicData(state, true), storeError: e.message, admin });
     }
   }
+
+  if (m === 'GET' && p === '/api/weather') return send(res, 200, await weather());
 
   if (m === 'GET' && p === '/api/food') return send(res, 200, await foodSearch(url.searchParams, ipOf(req)));
 

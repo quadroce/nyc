@@ -44,6 +44,8 @@
   let poiQuery = '';
   let food = { mode: 'pochi', origin: 'me', radius: 600, cat: 'tutte', open: true, price: true, kids: false, results: null, at: null, center: null, busy: false, err: '' };
   let adminLog = null;
+  let wx = LS.get('wx', null); // ultima previsione scaricata: resta leggibile anche senza rete
+  if (!wx || !Array.isArray(wx.days)) wx = null;
 
   // ---------- ora di New York ----------
   const simParam = new URLSearchParams(location.search).get('ora');
@@ -274,6 +276,47 @@
       <div class="actions"><button class="btn small" data-act="near-ok">Ok</button><button class="btn small" data-act="mute">Silenzia</button></div></section>`;
   }
 
+  // ---------- meteo ----------
+  // Codici WMO di Open-Meteo: [fino al codice, descrizione, simbolo]
+  const WX_L = [[0, 'Sereno', '☀️'], [1, 'Quasi sereno', '🌤️'], [2, 'Parzialmente nuvoloso', '⛅'], [3, 'Coperto', '☁️'], [48, 'Nebbia', '🌫️'],
+    [55, 'Pioviggine', '🌦️'], [57, 'Pioviggine gelata', '🌧️'], [61, 'Pioggia debole', '🌧️'], [63, 'Pioggia', '🌧️'], [65, 'Pioggia forte', '🌧️'], [67, 'Pioggia gelata', '🌧️'],
+    [75, 'Neve', '🌨️'], [77, 'Nevischio', '🌨️'], [82, 'Rovesci', '🌧️'], [86, 'Rovesci di neve', '🌨️'], [95, 'Temporale', '⛈️'], [99, 'Temporale con grandine', '⛈️']];
+  const wxInfo = (code) => (code == null ? null : WX_L.find(([max]) => code <= max)) || [0, 'Cielo non indicato', '🌡️'];
+  const WIND_FROM = ['nord', 'nord-est', 'est', 'sud-est', 'sud', 'sud-ovest', 'ovest', 'nord-ovest'];
+  const WIND_ARROW = ['↓', '↙', '←', '↖', '↑', '↗', '→', '↘']; // la freccia indica verso dove soffia
+  const windIdx = (deg) => Math.round(deg / 45) % 8;
+  const windWord = (kmh) => (kmh < 12 ? 'debole' : kmh < 29 ? 'moderato' : kmh < 39 ? 'teso' : kmh < 50 ? 'forte' : 'molto forte');
+  const isWindy = (w) => (w.gusts ?? 0) >= 50 || (w.wind ?? 0) >= 30;
+  const deg = (t) => `${String(t).replace('-', '−')}°`;
+  function meteoHtml(day) {
+    const d = wx && wx.days.find((x) => x.date === day);
+    if (!d) return '';
+    const now = nowNY();
+    const [, label, icon] = wxInfo(d.code);
+    const windy = isWindy(d);
+    const ahead = Math.round((asUTC(day) - asUTC(now.date)) / 864e5);
+    const n = wx.now;
+    const live = n && n.temp != null && day === now.date && !sim() && Date.now() - wx.got < 90 * 60000
+      ? `<p class="place">Adesso <b>${deg(n.temp)}</b>${n.feels != null ? `, percepiti ${deg(n.feels)}` : ''}${n.wind != null ? ` · vento ${n.wind} km/h${n.gusts != null ? `, raffiche ${n.gusts}` : ''}` : ''}</p>` : '';
+    const wind = d.wind == null ? '' : `<div class="wind"><span class="arrow" aria-hidden="true">${d.windDir != null ? WIND_ARROW[windIdx(d.windDir)] : '~'}</span>
+      <p>Vento <b>${windWord(d.wind)}</b>${d.windDir != null ? ` da ${WIND_FROM[windIdx(d.windDir)]}` : ''}: fino a <b>${d.wind} km/h</b>${d.gusts != null ? `, raffiche <b>${d.gusts} km/h</b>` : ''}</p></div>`;
+    return `<section class="card meteo${windy ? ' windy' : ''}" aria-label="Meteo del giorno"><div class="row"><div class="label">Meteo a New York</div>${windy ? badge('da_confermare', 'Vento forte') : ''}</div>
+      <div class="sky"><span class="ico" aria-hidden="true">${icon}</span><div><b>${deg(d.tMin)} / ${deg(d.tMax)}</b><p class="place">${esc(label)}${d.rain != null ? ` · pioggia ${d.rain}%` : ''}${d.feelsMin != null ? ` · percepita minima ${deg(d.feelsMin)}` : ''}</p></div></div>
+      ${wind}${live}
+      ${windy ? '<p class="note">Con queste raffiche il freddo si sente di più, soprattutto in alto e sull\'acqua: giacca chiusa, guanti e cappello.</p>' : ''}
+      <p class="meta">Previsione <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> del ${esc(fmtInstant(wx.at))}${ahead >= 6 ? ' · a questa distanza è solo indicativa' : ''}</p></section>`;
+  }
+  // Al massimo una richiesta ogni mezz'ora per telefono; se non riesce resta la previsione salvata.
+  async function loadWeather() {
+    if (loadWeather.busy || (wx && Date.now() - wx.got < 30 * 60000)) return;
+    loadWeather.busy = true;
+    try {
+      const r = await api('/api/weather');
+      if (Array.isArray(r.days)) { wx = { ...r, got: Date.now() }; LS.set('wx', wx); if (['oggi', 'programma'].includes(view().name)) render(); }
+    } catch { /* senza rete o servizio fermo */ }
+    loadWeather.busy = false;
+  }
+
   // ---------- rete ----------
   async function api(path, opts = {}) {
     const headers = { ...(opts.body ? { 'Content-Type': 'application/json' } : {}), ...(admin ? { Authorization: 'Bearer ' + admin.token } : {}) };
@@ -299,6 +342,7 @@
       LS.set('data', d); LS.set('fetchedAt', fetchedAt);
       if (LS.get('seenVersion', null) == null) LS.set('seenVersion', d.version);
       trackBaseline();
+      loadWeather();
     } catch {
       net = 'offline';
       if (!data && navigator.onLine) setTimeout(() => { if (!data) refresh(); }, 4000); // prima apertura andata male con la rete presente: si riprova da soli
@@ -411,7 +455,7 @@
     const nextId = day === now.date ? (acts.find((a) => included(a) && isUpcoming(a, now)) || {}).id : null;
     const done = day === now.date && acts.length && !nextId;
     const off = net === 'offline' ? `<div class="alert plain">Sei senza rete: leggi la copia salvata${fetchedAt ? ` il ${esc(fmtInstant(fetchedAt))}` : ''}. «Portami qui» funziona solo se in Google Maps hai scaricato prima l'area offline.</div>` : '';
-    return `<div class="hero">${hero}</div>${off}${changesHtml()}${nearHtml()}${meetingBox()}
+    return `<div class="hero">${hero}</div>${off}${changesHtml()}${nearHtml()}${meetingBox()}${meteoHtml(day)}
       <div class="row"><h2>${day === now.date ? 'Oggi in programma' : esc(fmtDay(day))}</h2></div>
       ${done ? '<p class="lead">Le attività con orario di oggi sono passate.</p>' : ''}
       ${acts.length ? acts.map((a) => actCard(a, { next: a.id === nextId })).join('') : '<p class="empty">Nessuna attività inserita per questo giorno.</p>'}
@@ -434,6 +478,7 @@
     return `<div class="chips days" role="group" aria-label="Giorni">${chips}</div>${changesHtml()}
       <div class="row"><h2>${esc(fmtDay(day))}</h2>
         <button class="btn small${onlyMine ? ' on' : ''}" data-act="only-mine" aria-pressed="${onlyMine}">${onlyMine ? '★ Solo le mie' : 'Mostra solo le mie'}</button></div>
+      ${meteoHtml(day)}
       ${onlyMine ? '<p class="lead">Vedi le attività per tutti e quelle facoltative segnate con «Mi interessa». È un filtro personale, non una conferma di presenza.</p>' : ''}
       ${html ? `<div class="sched d${Number(day.slice(8))}">${html}</div>` : `<p class="empty">${all.length ? 'Nessuna attività tra le tue per questo giorno.' : 'Nessuna attività inserita per questo giorno.'}</p>`}
       <div class="actions"><button class="btn" data-act="route" data-day="${esc(day)}">Percorso del giorno in Maps</button>
@@ -586,6 +631,7 @@
         <tr><td>Programma, tappe, curiosità, hotel</td><td>Sì, nell'ultima copia scaricata${fetchedAt ? ` (${esc(fmtInstant(fetchedAt))})` : ''}.</td></tr>
         <tr><td>«Mi interessa» e luoghi visti</td><td>Sì, restano su questo telefono.</td></tr>
         <tr><td>Distanza dalle curiosità</td><td>Sì, se il GPS è attivo e hai dato il permesso.</td></tr>
+        <tr><td>Meteo e vento</td><td>Resta l'ultima previsione scaricata, con la sua data.</td></tr>
         <tr><td>Ricerca ristoranti</td><td>No: serve la rete. Restano le opzioni salvate dal gruppo.</td></tr>
         <tr><td>Google Maps</td><td>Solo se hai scaricato prima l'area offline nell'app Maps.</td></tr>
         <tr><td>Google Calendar</td><td>Serve la rete; in alternativa il file .ics.</td></tr>

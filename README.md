@@ -75,7 +75,7 @@ Secondo amministratore: `node server.js admin add <nome>`; per toglierlo dopo il
 
 | Sezione | Contenuto |
 | --- | --- |
-| Oggi | Ora di New York, «Prossimo punto di incontro», avviso «Cambio di programma» (prima → dopo, autore, ora), attività del giorno |
+| Oggi | Ora di New York, «Prossimo punto di incontro», meteo e vento del giorno, avviso «Cambio di programma» (prima → dopo, autore, ora), attività del giorno |
 | Programma | Giorni 4–9 dicembre per fascia oraria, stati, «Mi interessa» (solo sul telefono), percorso del giorno a tratti in Google Maps |
 | Vicino a me | Curiosità per categoria, distanza con posizione attiva, «visto», segnalazioni di vicinanza (una per luogo al giorno, silenziabili) |
 | TrovaCibo | «Siamo pochi» / «Siamo in 23», filtri, ricerca Google Places dal server, opzioni di emergenza salvate dagli admin |
@@ -101,6 +101,10 @@ Le coordinate delle curiosità sono indicative e marcate «non verificate»: fin
 Copia `.env.example` in `.env` e inserisci `GOOGLE_PLACES_API_KEY` (Places API «New» abilitata). La chiave resta sul server. Limiti: `PLACES_DAILY_BUDGET` ricerche al giorno, 8 al minuto per dispositivo, risultati tenuti in memoria 10 minuti e mai salvati su disco. I campi richiesti (adatto ai bambini, gruppi, prenotabile) ricadono nella fascia di prezzo più alta di Nearby Search: controlla i costi prima del viaggio.
 
 Aree supportate: New York (lat 40.45–41.0, lng −74.3/−73.65) e Milano (lat 45.35–45.58, lng 9.05–9.30); fuori da questi riquadri il server risponde 422. A Milano le categorie sono italiana e pizza (le «cucine escluse» degli admin valgono solo a New York). Milano serve per provare l'app da casa e si spegne da **Admin → Milano → OFF** (`config.milanoEnabled` nel seed, acceso se assente): da spenta il server rifiuta le ricerche a Milano e non manda più a chi legge le schede della zona «Milano», che quindi non compaiono in «Vicino a me» e non generano segnalazioni. Per aggiungere una città: voce in `FOOD_AREAS` e `FOOD_CATS_BY_AREA` in `server.js`.
+
+## Meteo
+
+Il riquadro «Meteo a New York» in Oggi e in Programma usa [Open-Meteo](https://open-meteo.com/): gratuito per uso non commerciale, senza chiave. Il server chiede una sola previsione alle coordinate dell'hotel (`/api/weather`) e la tiene in memoria 30 minuti; ogni telefono la riscarica al massimo ogni mezz'ora e conserva l'ultima per l'uso senza rete. Per ogni giorno del viaggio: cielo, minima e massima, percepita minima, probabilità di pioggia, vento massimo, raffiche e direzione. «Vento forte» compare con raffiche da 50 km/h o vento da 30 km/h. Le previsioni arrivano fino a 16 giorni avanti: prima di allora il riquadro non compare.
 
 ## Prova
 

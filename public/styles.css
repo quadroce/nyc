@@ -117,6 +117,18 @@ main { max-width: 640px; margin: 0 auto; padding: 12px 14px 24px; outline: none;
 .meet .hotel { margin-top: 12px; padding-top: 10px; border-top: 1px solid #4a4a4a; font-size: .86rem; color: var(--sign-sub); display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
 .meet .hotel a { color: #fff; font-weight: 700; min-height: 44px; display: inline-flex; align-items: center; }
 
+/* meteo del giorno: il vento ha il suo bollino con la freccia */
+.meteo { border-top-color: var(--info); }
+.meteo.windy { border-top-color: var(--taxi); }
+.meteo .label { font-size: .76rem; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; color: var(--muted); }
+.meteo .sky { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
+.meteo .sky .ico { font-size: 2.2rem; line-height: 1; }
+.meteo .sky b { font-size: 1.6rem; line-height: 1.1; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.meteo .wind { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: .95rem; }
+.meteo .arrow { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: #111; color: #fff; font-size: 1.3rem; font-weight: 700; }
+.meteo.windy .arrow { background: var(--taxi); color: #111; box-shadow: 0 0 0 2px #111; }
+.meteo .wind + .place { margin-top: 8px; }
+
 .alert { border-radius: var(--radius); padding: 0 14px 13px; margin: 10px 0; background: #fff; border: 3px solid #111; overflow: hidden; }
 .alert h3 { font-size: 1rem; text-transform: uppercase; letter-spacing: .04em; background: var(--taxi); margin: 0 -14px 4px; padding: 9px 14px; border-bottom: 3px solid #111; }
 .alert h3::before { content: "!"; display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #111; color: var(--taxi); margin-right: 8px; font-size: .9rem; }

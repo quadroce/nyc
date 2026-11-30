@@ -42,7 +42,7 @@ const current = () => JSON.parse(fake.file.toString('utf8'));
 // ---------- server in prova ----------
 const children = [];
 async function startServer(port, env) {
-  const blank = Object.fromEntries(['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY', 'SUPABASE_SECRET_KEY', 'KV_REST_API_URL', 'KV_REST_API_TOKEN', 'UPSTASH_REDIS_REST_URL', 'UPSTASH_REDIS_REST_TOKEN', 'GITHUB_TOKEN', 'GITHUB_REPO', 'GITHUB_BRANCH', 'SESSION_SECRET', 'ADMIN_NAME', 'GOOGLE_PLACES_API_KEY', 'DATA_DIR', 'VERCEL', 'PLACES_API_URL'].map((k) => [k, '']));
+  const blank = Object.fromEntries(['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY', 'SUPABASE_SECRET_KEY', 'KV_REST_API_URL', 'KV_REST_API_TOKEN', 'UPSTASH_REDIS_REST_URL', 'UPSTASH_REDIS_REST_TOKEN', 'GITHUB_TOKEN', 'GITHUB_REPO', 'GITHUB_BRANCH', 'SESSION_SECRET', 'ADMIN_NAME', 'GOOGLE_PLACES_API_KEY', 'DATA_DIR', 'VERCEL', 'PLACES_API_URL', 'WEATHER_API_URL'].map((k) => [k, '']));
   const child = spawn(process.execPath, ['server.js'], { cwd: ROOT, env: { ...process.env, ...blank, PORT: String(port), TRUST_PROXY: '1', ADMIN_PIN: PIN, ...env }, stdio: ['ignore', 'pipe', 'inherit'] });
   children.push(child);
   const base = `http://127.0.0.1:${port}`;
@@ -172,7 +172,9 @@ test('token GitHub rifiutato: errore chiaro al salvataggio, il programma pubblic
 test('archivio su file: stesso PIN, modifiche visibili subito a tutti', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nyc-test-'));
   try {
-    const local = await startServer(await freePort(), { DATA_DIR: dir, GOOGLE_PLACES_API_KEY: 'chiave-finta', PLACES_API_URL: 'http://127.0.0.1:9/' });
+    const local = await startServer(await freePort(), { DATA_DIR: dir, GOOGLE_PLACES_API_KEY: 'chiave-finta', PLACES_API_URL: 'http://127.0.0.1:9/', WEATHER_API_URL: 'http://127.0.0.1:9/' });
+    // meteo: il servizio (qui un indirizzo finto) non risponde e non c'è una previsione in memoria: 502, l'app resta senza riquadro
+    assert.equal((await local('GET', '/api/weather')).status, 502);
     const pub = (await local('GET', '/api/data')).json;
     assert.equal(pub.readOnly, false);
     assert.equal(pub.canLogin, true);
