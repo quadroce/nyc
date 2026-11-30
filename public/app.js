@@ -79,8 +79,11 @@
   }
 
   // ---------- cambi di programma ----------
+  // Prima della partenza il programma è ancora in costruzione: niente cartello «Cambio di programma».
+  // Ogni versione scaricata diventa il riferimento, così il giorno della partenza si parte da zero.
+  const beforeTrip = () => nowNY().date < data.trip.start;
   function pendingChanges() {
-    if (!data) return [];
+    if (!data || beforeTrip()) return [];
     if (data.readOnly) return admin ? [] : localChanges();
     const seen = LS.get('seenVersion', null);
     if (seen == null) return [];
@@ -110,6 +113,7 @@
     return list;
   }
   function trackBaseline() {
+    if (beforeTrip()) { if (data.version != null) LS.set('seenVersion', data.version); if (data.readOnly && !admin) { LS.set('baseline', data.activities); LS.set('changedAt', null); } return; }
     if (!data.readOnly || admin) return; // l'admin vede il file sul ramo, non ancora pubblicato: non è il riferimento per i cambi
     if (!LS.get('baseline', null)) return LS.set('baseline', data.activities); // prima visita: niente da segnalare
     const changed = localChanges().length > 0;
