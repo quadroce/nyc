@@ -46,6 +46,11 @@
         "note": "Barbecue. Zona Times Square. Proposto, non prenotato: verificare apertura e posto."
       },
       {
+        "name": "Dallas BBQ Times Square",
+        "address": "241 W 42nd St, New York, NY 10036",
+        "note": "Barbecue, porzioni grandi. Tra 7th e 8th Avenue, accanto a Times Square: idea per la sera di martedì 8, dopo il tour delle luci. Proposto, non prenotato: verificare apertura e posto."
+      },
+      {
         "name": "Bubba Gump Shrimp Co.",
         "address": "1501 Broadway, New York, NY 10036",
         "note": "A Times Square. Proposto, non prenotato: verificare apertura e posto."
@@ -770,18 +775,18 @@
       "status": "proposto",
       "audience": "tutti",
       "audienceNote": "",
-      "placeName": "San Carlos Hotel",
-      "address": "150 East 50th Street, New York, NY 10022",
-      "lat": 40.7557,
-      "lng": -73.9718,
+      "placeName": "Gray's Papaya",
+      "address": "2090 Broadway, New York, NY 10023",
+      "lat": 40.7784,
+      "lng": -73.9817,
       "coordsVerified": false,
       "placeId": "",
-      "description": "Orario indicativo. Pranzo veloce in zona museo; obiettivo hotel entro le 15:00. Recuperiamo i bagagli e dividiamo passeggeri e valigie per le auto.",
-      "transportNote": "Ritorno con il percorso inverso.",
+      "description": "Orario indicativo. Pranzo veloce da Gray's Papaya, all'angolo tra Broadway e la 72nd Street: hot dog al banco, si mangia in piedi e in 23 si passa a turni. Proposto, non prenotato: verificare l'apertura. Obiettivo hotel entro le 15:00. Recuperiamo i bagagli e dividiamo passeggeri e valigie per le auto.",
+      "transportNote": "Dal museo a piedi verso sud fino alla 72nd Street e poi a Broadway: 15–20 minuti. Rientro: metro 1 Downtown da 72 St a 50 St, poi a piedi lungo la 50th Street verso est fino all'hotel. Stimare 40–50 minuti.",
       "voucherUrl": "",
       "sourceRef": "Memo «La Grande Mela in compagnia», prima bozza del 26 ottobre 2026",
       "order": 50,
-      "title": "Pranzo e rientro in hotel"
+      "title": "Pranzo da Gray's Papaya e rientro in hotel"
     },
     {
       "id": "a-0912-valigie",
