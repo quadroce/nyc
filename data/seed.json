@@ -81,6 +81,21 @@
         "note": "Food hall con 11 cucine e 3 ristoranti, con tavoli: comoda per sedersi tutti e scegliere ognuno la sua. Vicino a Bryant Park, a circa 20 minuti a piedi dall'hotel. Proposto, non prenotato: verificare apertura e posto."
       },
       {
+        "name": "DeKalb Market Hall",
+        "address": "445 Albee Square W, Brooklyn, NY 11201",
+        "note": "Food hall molto grande, aperta fino alle 22:00. Downtown Brooklyn, per la sera di lunedì 7: da DUMBO una fermata di metro F da York St a Jay St. Proposto, non prenotato: verificare apertura e posto."
+      },
+      {
+        "name": "Vanderbilt Market",
+        "address": "230 Park Ave, New York, NY 10169",
+        "note": "Food hall accanto a Grand Central, a 7–8 minuti a piedi dall'hotel. Chiude alle 21:00: per la sera di martedì 8 solo se il tour rientra presto. Proposto, non prenotato: verificare apertura e posto."
+      },
+      {
+        "name": "The Hugh",
+        "address": "601 Lexington Ave, New York, NY 10022",
+        "note": "Food hall alla 53rd Street, a tre isolati dall'hotel. Chiude alle 21:00 e ogni banco ha i suoi orari: per la sera di martedì 8 solo se il tour rientra presto. Proposto, non prenotato: verificare apertura e posto."
+      },
+      {
         "name": "7th Street Burger Turtle Bay",
         "address": "304 E 49th St, New York, NY 10017",
         "note": "Smash burger al banco. A due passi dall'hotel: comodo per una sera qualsiasi, a piccoli gruppi. Verificare apertura."
@@ -652,6 +667,30 @@
       "title": "DUMBO e skyline serale"
     },
     {
+      "id": "a-0712-cena",
+      "date": "2026-12-07",
+      "time": "19:00",
+      "endTime": "",
+      "meetTime": "",
+      "meetPlace": "",
+      "type": "pasto",
+      "status": "proposto",
+      "audience": "tutti",
+      "audienceNote": "",
+      "placeName": "Time Out Market New York",
+      "address": "55 Water St, Brooklyn, NY 11201",
+      "lat": 40.7034,
+      "lng": -73.9903,
+      "coordsVerified": false,
+      "placeId": "",
+      "description": "Orario indicativo. Proposta, non prenotata: food hall con tanti banchi e una terrazza sui due ponti, così ognuno sceglie la sua cucina. Aperta fino alle 22:00; i singoli banchi possono chiudere prima. Alternativa: DeKalb Market Hall, 445 Albee Square W a Downtown Brooklyn, anche lei aperta fino alle 22:00. Posto per 23 da verificare sul momento.",
+      "transportNote": "Da Washington Street circa 5 minuti a piedi, dentro gli Empire Stores sul lungofiume. Per DeKalb Market Hall: metro F da York St a Jay St–MetroTech, una fermata, poi pochi minuti a piedi.",
+      "voucherUrl": "",
+      "sourceRef": "Proposta aggiunta il 30 novembre 2026 dai suggerimenti del gruppo",
+      "order": 60,
+      "title": "Cena a DUMBO: Time Out Market"
+    },
+    {
       "id": "a-0712-rientro",
       "date": "2026-12-07",
       "time": "",
@@ -794,6 +833,30 @@
       "sourceRef": "Memo «La Grande Mela in compagnia», prima bozza del 26 ottobre 2026",
       "order": 50,
       "title": "Tour delle luci di Natale a Dyker Heights"
+    },
+    {
+      "id": "a-0812-cena",
+      "date": "2026-12-08",
+      "time": "",
+      "endTime": "",
+      "meetTime": "",
+      "meetPlace": "",
+      "type": "pasto",
+      "status": "proposto",
+      "audience": "tutti",
+      "audienceNote": "",
+      "placeName": "Shaver Hall",
+      "address": "424 5th Ave, New York, NY 10018",
+      "lat": 40.7513,
+      "lng": -73.9829,
+      "coordsVerified": false,
+      "placeId": "",
+      "description": "Orario da definire: dipende da quando e dove rientra il tour. Proposta, non prenotata: food hall con 11 cucine e tavoli, aperta fino alle 22:00. Se il tour rientra entro le 19:30 circa vanno bene anche due food hall più vicine all'hotel, che chiudono alle 21:00: Vanderbilt Market (230 Park Ave, accanto a Grand Central) e The Hugh (601 Lexington Ave, alla 53rd Street). Se si fa tardi: Dallas BBQ Times Square (241 W 42nd St), aperto fino a mezzanotte. Posto per 23 da verificare.",
+      "transportNote": "Da Times Square a Shaver Hall 12–15 minuti a piedi: 42nd Street verso est fino alla Fifth Avenue, poi a sud fino alla 38th. Rientro in hotel a piedi in circa 20 minuti, oppure metro 6 Uptown da Grand Central a 51 St.",
+      "voucherUrl": "",
+      "sourceRef": "Proposta aggiunta il 30 novembre 2026 dai suggerimenti del gruppo",
+      "order": 60,
+      "title": "Cena dopo il tour: Shaver Hall"
     },
     {
       "id": "a-0912-museo",
