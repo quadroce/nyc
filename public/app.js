@@ -770,17 +770,20 @@
 
   const dayOpts = () => tripDays().map((d) => [d, fmtDay(d, { weekday: 'short', day: 'numeric', month: 'short' })]);
   const FORMS = {
+    // prima l'essenziale per aggiungere una tappa al volo; i campi con 'adv' stanno sotto «Altri dettagli»
     activity: () => [
-      ['title', 'Titolo', 'text'], ['date', 'Giorno', 'select', dayOpts()],
-      ['type', 'Tipo', 'select', Object.entries(TYPE_L)], ['status', 'Stato', 'select', Object.entries(STATUS_L)],
-      ['audience', 'Destinatari', 'select', Object.entries(AUD_L)], ['audienceNote', 'Nota sui destinatari', 'text', null, 'Es. «3 persone». Niente nomi.'],
-      ['meetTime', 'Ora di ritrovo', 'time'], ['time', 'Ora di inizio', 'time'],
-      ['meetPlace', 'Punto di ritrovo', 'text', null, 'Se diverso dal luogo della visita.'], ['endTime', 'Ora di fine (stima)', 'time'],
+      ['title', 'Titolo', 'text', null, '', 'wide'],
+      ['date', 'Giorno', 'select', dayOpts()], ['status', 'Stato', 'select', Object.entries(STATUS_L)],
+      ['time', 'Ora di inizio', 'time'], ['meetTime', 'Ora di ritrovo', 'time', null, 'Se ci si trova prima.'],
       ['placeName', 'Luogo', 'text'], ['address', 'Indirizzo', 'text'],
-      ['lat', 'Latitudine', 'num'], ['lng', 'Longitudine', 'num'],
-      ['coordsVerified', 'Coordinate verificate (Maps userà queste)', 'bool'], ['order', 'Ordine nel giorno', 'num'],
-      ['description', 'Descrizione', 'area'], ['transportNote', 'Note sui trasporti', 'text'],
-      ['voucherUrl', 'Link al voucher', 'text', null, 'Pagina pubblica: non collegare PDF di biglietti o numeri di prenotazione.'],
+      ['description', 'Descrizione', 'area'],
+      ['type', 'Tipo', 'select', Object.entries(TYPE_L), '', 'adv'], ['endTime', 'Ora di fine (stima)', 'time', null, '', 'adv'],
+      ['audience', 'Destinatari', 'select', Object.entries(AUD_L), '', 'adv'], ['audienceNote', 'Nota sui destinatari', 'text', null, 'Es. «3 persone». Niente nomi.', 'adv'],
+      ['meetPlace', 'Punto di ritrovo', 'text', null, 'Se diverso dal luogo della visita.', 'adv wide'],
+      ['transportNote', 'Note sui trasporti', 'text', null, '', 'adv wide'],
+      ['voucherUrl', 'Link al voucher', 'text', null, 'Pagina pubblica: non collegare PDF di biglietti o numeri di prenotazione.', 'adv wide'],
+      ['lat', 'Latitudine', 'num', null, '', 'adv'], ['lng', 'Longitudine', 'num', null, '', 'adv'],
+      ['coordsVerified', 'Coordinate verificate (Maps userà queste)', 'bool', null, '', 'adv'], ['order', 'Ordine nel giorno', 'num', null, '', 'adv'],
     ],
     poi: () => [
       ['name', 'Nome', 'text'], ['category', 'Categoria', 'select', Object.entries(CAT_L)],
@@ -801,18 +804,27 @@
   };
   function editSheet(kind, item, preset = {}) {
     const orig = item || { ...DEFAULTS[kind], ...preset };
-    const fields = FORMS[kind]().map(([k, label, type, opts, hint]) => {
+    const defs = FORMS[kind]();
+    const field = ([k, label, type, opts, hint, flags = '']) => {
       const v = orig[k] ?? '';
+      const cls = 'field' + (type === 'area' || flags.includes('wide') ? ' wide' : '');
       const small = hint ? `<small>${esc(hint)}</small>` : '';
-      if (type === 'bool') return `<label class="field check"><input type="checkbox" name="${k}"${v ? ' checked' : ''}><span>${esc(label)}</span></label>`;
-      if (type === 'select') return `<label class="field"><span>${esc(label)}</span><select name="${k}">${opts.map(([val, l]) => `<option value="${esc(val)}"${val === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>${small}</label>`;
-      if (type === 'area') return `<label class="field"><span>${esc(label)}</span><textarea name="${k}">${esc(v)}</textarea>${small}</label>`;
+      if (type === 'bool') return `<label class="field check wide"><input type="checkbox" name="${k}"${v ? ' checked' : ''}><span>${esc(label)}</span></label>`;
+      if (type === 'select') return `<label class="${cls}"><span>${esc(label)}</span><select name="${k}">${opts.map(([val, l]) => `<option value="${esc(val)}"${val === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>${small}</label>`;
+      if (type === 'area') return `<label class="${cls}"><span>${esc(label)}</span><textarea name="${k}">${esc(v)}</textarea>${small}</label>`;
       const attrs = type === 'num' ? 'type="number" step="any" inputmode="decimal"' : type === 'time' ? 'type="time"' : type === 'date' ? 'type="date"' : 'type="text"';
-      return `<label class="field"><span>${esc(label)}</span><input ${attrs} name="${k}" value="${esc(v)}">${small}</label>`;
-    }).join('');
-    editSheet.ctx = { kind, item, fields: FORMS[kind]() };
+      return `<label class="${cls}"><span>${esc(label)}</span><input ${attrs} name="${k}" value="${esc(v)}">${small}</label>`;
+    };
+    const isAdv = (d) => (d[5] || '').includes('adv');
+    const main = defs.filter((d) => !isAdv(d)), adv = defs.filter(isAdv);
+    // i dettagli restano chiusi, ma il titolo dice quali sono già compilati: così in modifica non passano inosservati
+    const filled = item ? adv.filter(([k]) => { const v = item[k] ?? ''; return v !== '' && v !== false && !['type', 'order'].includes(k) && v !== DEFAULTS[kind][k]; }) : [];
+    const names = (list) => list.map((d) => d[1].toLowerCase().replace(/ \(.*/, '')).join(', ');
+    const fields = main.map(field).join('');
+    const more = adv.length ? `<details class="more"><summary>Altri dettagli<small>${esc(filled.length ? 'Compilati: ' + names(filled) : names(adv.slice(0, 4)) + '…')}</small></summary><div class="grid2">${adv.map(field).join('')}</div></details>` : '';
+    editSheet.ctx = { kind, item, fields: defs };
     openSheet(`<form data-form="edit"><h2>${item ? 'Modifica' : 'Nuova'} ${kind === 'activity' ? 'attività' : 'curiosità'}</h2>
-      <div class="grid2">${fields}</div><p class="err" hidden></p>
+      <div class="grid2">${fields}</div>${more}<p class="err" hidden></p>
       <div class="foot">${item ? '<button type="button" class="btn danger" data-act="delete">Elimina</button>' : ''}<button type="button" class="btn" data-act="close">Annulla</button><button class="btn primary">Salva</button></div></form>`);
   }
   function loginSheet() {
@@ -823,7 +835,7 @@
   }
 
   // ---------- azioni ----------
-  const showErr = (form, msg) => { const p = $('.err', form); p.textContent = msg; p.hidden = false; };
+  const showErr = (form, msg) => { const p = $('.err', form); p.textContent = msg; p.hidden = false; const d = $('details.more', form); if (d) d.open = true; }; // l'errore può stare in un campo nascosto
   async function saved(msg) { adminLog = null; closeSheet(); await refresh(); toast(msg); }
 
   // «# Titolo» apre un gruppo; le righe seguenti sono «Voce | Nota». Una voce con lo stesso testo conserva il suo id (e quindi le spunte).

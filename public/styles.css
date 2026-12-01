@@ -187,6 +187,10 @@ main { max-width: 640px; margin: 0 auto; padding: 12px 14px 24px; outline: none;
 .pack-bar { align-items: center; margin-top: 8px; }
 .field small { display: block; color: var(--muted); font-size: .78rem; margin-top: 3px; }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+.grid2 > .wide { grid-column: 1 / -1; }
+.more { margin-top: 8px; border-top: 2px solid #111; }
+.more > summary { min-height: 48px; padding: 12px 0; font-weight: 700; cursor: pointer; }
+.more > summary small { display: block; font-weight: 400; color: var(--muted); font-size: .78rem; }
 .filters { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
 .seg { display: flex; border: 2px solid #111; border-radius: 4px; overflow: hidden; background: #fff; }
 .seg button { flex: 1; min-height: 44px; border: 0; background: transparent; font-weight: 600; cursor: pointer; }
