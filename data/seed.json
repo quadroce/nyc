@@ -292,7 +292,7 @@
       "date": "2026-12-04",
       "time": "",
       "endTime": "",
-      "meetTime": "06:00",
+      "meetTime": "05:30",
       "meetPlace": "Aeroporto di Milano Malpensa: terminal e punto di incontro da definire",
       "type": "ritrovo",
       "status": "proposto",
@@ -309,7 +309,8 @@
       "voucherUrl": "",
       "sourceRef": "Memo «La Grande Mela in compagnia», prima bozza del 26 ottobre 2026",
       "order": 10,
-      "title": "Ritrovo a Malpensa — ore 12:00 italiane"
+      "title": "Ritrovo a Malpensa — ore 12:00 italiane",
+      "updatedAt": "2026-12-01T22:03:44.704Z"
     },
     {
       "id": "a-0412-jfk",
