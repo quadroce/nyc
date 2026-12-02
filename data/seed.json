@@ -291,7 +291,7 @@
       "id": "a-0412-malpensa",
       "date": "2026-12-04",
       "time": "",
-      "endTime": "",
+      "endTime": "11:30",
       "meetTime": "05:30",
       "meetPlace": "Aeroporto di Milano Malpensa: terminal e punto di incontro da definire",
       "type": "ritrovo",
@@ -304,13 +304,13 @@
       "lng": null,
       "coordsVerified": false,
       "placeId": "",
-      "description": "Le 06:00 indicate sono l'ora di New York: in Italia sono le 12:00. Volo EK205, decollo alle 15:05 ora italiana. Orari comunicati dal gruppo, da ricontrollare sul biglietto.",
+      "description": "Le 05:30 indicate sono l'ora di New York: in Italia sono le 11:30. Volo EK205, decollo alle 15:05 ora italiana. Orari comunicati dal gruppo, da ricontrollare sul biglietto.",
       "transportNote": "",
       "voucherUrl": "",
       "sourceRef": "Memo «La Grande Mela in compagnia», prima bozza del 26 ottobre 2026",
       "order": 10,
       "title": "Ritrovo a Malpensa — ore 12:00 italiane",
-      "updatedAt": "2026-12-01T22:03:44.704Z"
+      "updatedAt": "2026-12-02T08:51:21.190Z"
     },
     {
       "id": "a-0412-jfk",
